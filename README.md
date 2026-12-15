@@ -1,5 +1,7 @@
 # GMV Pricing & Inventory Operations MCP
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-gmvdotdev-pricing-inventory-ops-mcp-59009375/badge.svg)](https://www.tensorblock.co/mcp/servers/github-gmvdotdev-pricing-inventory-ops-mcp-59009375)
+
 Six read-only tools for pricing, inventory planning and software costs. The server runs over local stdio with Node.js 20+, the official MCP SDK and Zod. It costs $0 to run, requires no API keys and makes no network calls. MIT licensed.
 
 [GMV tool page](https://gmv.dev/tools/gmv-pricing-inventory-ops-mcp) · [Source](https://github.com/gmvdotdev/pricing-inventory-ops-mcp) · [Evaluation cases](eval/cases.json) · [Execution proof](eval/mcp-proof.json)
