@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "dev.gmv/pricing-inventory-ops-mcp",
+  "title": "GMV Pricing & Inventory Ops MCP (Offline)",
+  "description": "Offline landed costs, promo floors, EOQ, liquidation, PIM readiness and ecommerce SaaS TCO.",
+  "version": "1.0.0",
+  "websiteUrl": "https://gmv.dev/tools/gmv-pricing-inventory-ops-mcp",
+  "repository": {
+    "url": "https://github.com/gmvdotdev/pricing-inventory-ops-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://gmv.dev/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/gmvdotdev/pricing-inventory-ops-mcp:1.0.0",
+      "runtimeHint": "docker",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

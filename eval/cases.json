@@ -1,0 +1,149 @@
+{
+  "cases": [
+    {
+      "id": "tariff-shock",
+      "tool": "calculate_landed_cost_tariff",
+      "title": "Restore a 40% margin after a 25% duty",
+      "arguments": {
+        "unitCostUsd": 10, "quantity": 100, "freightUsd": 100, "insurancePct": 1,
+        "tariffPct": 25, "brokerageUsd": 50, "drayageUsd": 10, "receivingPerUnitUsd": 1,
+        "sellingPriceUsd": 25, "feePct": 3, "targetMarginPct": 40
+      },
+      "assertions": [
+        { "path": "insuranceCents", "equals": 1100 },
+        { "path": "tariffCents", "equals": 25000 },
+        { "path": "landedCostPerUnitCents", "equals": 1521 },
+        { "path": "tariffShareBps", "equals": 1644 },
+        { "path": "grossMarginBeforeBps", "equals": 4616 },
+        { "path": "grossMarginAfterBps", "equals": 3616 },
+        { "path": "requiredPriceCents", "equals": 2669 },
+        { "path": "priceIncreaseCents", "equals": 169 }
+      ]
+    },
+    {
+      "id": "buy-two-get-one-half",
+      "tool": "simulate_tiered_promo_floor",
+      "title": "Buy two and get one at half price",
+      "arguments": {
+        "unitPriceUsd": 40, "quantity": 3, "unitCogsUsd": 15, "fulfillmentUsd": 5,
+        "shippingSubsidyUsd": 6, "paymentFeePct": 3, "returnRatePct": 5,
+        "offer": { "type": "bogo", "buy": 2, "get": 1, "discountPct": 50 }
+      },
+      "assertions": [
+        { "path": "discountCents", "equals": 2000 },
+        { "path": "baselineContributionCents", "equals": 5440 },
+        { "path": "contributionCents", "equals": 3600 },
+        { "path": "contributionUsd", "equals": "36.00" },
+        { "path": "maxSafeDiscountPct", "equals": 49.27 },
+        { "path": "requiredLiftBps", "equals": 5112 }
+      ]
+    },
+    {
+      "id": "reorder",
+      "tool": "calculate_eoq_safety_stock",
+      "title": "95% service with variable supplier lead time",
+      "arguments": {
+        "annualDemand": 3650, "dailyDemandStdDev": 3, "leadTimeDays": 9, "leadTimeStdDevDays": 1,
+        "serviceLevelPct": 95, "unitLandedCostUsd": 10, "holdingCostPct": 20, "orderingCostUsd": 50,
+        "onHand": 80, "inboundUnits": 20, "asOfDate": "2026-12-27"
+      },
+      "assertions": [
+        { "path": "eoqUnits", "equals": 427 },
+        { "path": "safetyStockUnits", "equals": 23 },
+        { "path": "reorderPointUnits", "equals": 113 },
+        { "path": "reorderNow", "equals": true },
+        { "path": "daysOfCover", "equals": 10 },
+        { "path": "stockoutDate", "equals": "2027-01-06" },
+        { "path": "annualHoldingCents", "equals": 47300 },
+        { "path": "annualOrderingCents", "equals": 42740 },
+        { "path": "annualTotalCents", "equals": 90040 }
+      ]
+    },
+    {
+      "id": "aging-inventory",
+      "tool": "calculate_deadstock_liquidation",
+      "title": "Sell slow stock as a bundle or hold for six months",
+      "arguments": {
+        "quantity": 100, "unitPriceUsd": 20, "unitCostUsd": 10, "storagePerUnitUsd": 1,
+        "agingPerUnitUsd": 0.4, "annualCapitalPct": 12, "months": 6,
+        "wholesalePerUnitUsd": 5, "bundlePerUnitUsd": 13, "sellThroughPct": [25, 90, 100]
+      },
+      "assertions": [
+        { "path": "monthlyCarryingCents", "equals": 15000 },
+        { "path": "holdCents", "equals": 110000 },
+        { "path": "monthsToWipeout", "equals": 14 },
+        { "path": "maxDiscountBps", "equals": 4500 },
+        { "path": "markdowns[1].cashCents", "equals": 113000 },
+        { "path": "optimalDiscountPct", "equals": 40 },
+        { "path": "cashRecoveredCents", "equals": 130000 },
+        { "path": "recommendation", "equals": "bundle_discount" }
+      ]
+    },
+    {
+      "id": "channel-export",
+      "tool": "audit_pim_attribute_completeness",
+      "title": "Diagnose catalog fields blocking a variant export",
+      "arguments": {
+        "products": [
+          { "sku": "OAK", "brand": "Sample", "gtin": "00012345678905", "images": ["oak.jpg"],
+            "costPerItemUsd": 4.52, "weightKg": 1, "lengthCm": 10, "widthCm": 5, "heightCm": 2,
+            "hsCode": "442199", "countryOfOrigin": "US", "taxCode": "A" },
+          { "sku": "ASH", "brand": "Sample", "images": ["ash.jpg"], "weightKg": 1, "isVariant": true,
+            "costPerItemUsd": 5, "taxCode": "A", "hsCode": "442199", "countryOfOrigin": "US" }
+        ]
+      },
+      "assertions": [
+        { "path": "channels.shopify.readinessPct", "equals": 50 },
+        { "path": "channels.woocommerce.missingFields.widthCm", "equals": 1 },
+        { "path": "channels.amazon.readyCount", "equals": 1 },
+        { "path": "channels.google_shopping.missingFields.gtin", "equals": 1 },
+        { "path": "topBlockingSkus[0].sku", "equals": "ASH" },
+        { "path": "topBlockingSkus[0].missingByChannel.shopify", "equals": ["variantOptions"] }
+      ]
+    },
+    {
+      "id": "erp-pim",
+      "tool": "estimate_ecommerce_saas_tco",
+      "title": "Compare two subscriptions with an integrated ERP and PIM quote",
+      "arguments": {
+        "monthlyGmvUsd": 100000, "monthlyOrders": 1500,
+        "apps": [
+          { "name": "PIM", "baseMonthlyUsd": 100, "migrationUsd": 200 },
+          { "name": "ERP", "baseMonthlyUsd": 200, "implementationUsd": 1000,
+            "orderTiers": [{ "aboveOrders": 1000, "perOrderUsd": 0.1 }, { "aboveOrders": 1400, "perOrderUsd": 0.05 }],
+            "gmvTiers": [{ "aboveGmvUsd": 50000, "ratePct": 0.1 }],
+            "gatewayPct": 2.9, "baselineGatewayPct": 2.8, "monthlyOpsHours": 2.5, "hourlyRateUsd": 40 }
+        ],
+        "scenarios": [{ "name": "Combined", "replace": ["ERP", "PIM"], "replacementMonthlyUsd": 500, "switchingUsd": 1500 }]
+      },
+      "assertions": [
+        { "path": "drivers[0].name", "equals": "ERP" },
+        { "path": "drivers[0].orderOverageCents", "equals": 4500 },
+        { "path": "drivers[0].gmvOverageCents", "equals": 5000 },
+        { "path": "drivers[0].gatewayDeltaCents", "equals": 10000 },
+        { "path": "monthlyTcoCents", "equals": 59500 },
+        { "path": "annualTcoCents", "equals": 834000 },
+        { "path": "tco36MonthsCents", "equals": 2262000 },
+        { "path": "tcoToGmvBps", "equals": 70 },
+        { "path": "savings[0].savings12MonthsCents", "equals": 84000 },
+        { "path": "savings[0].savings36MonthsCents", "equals": 312000 }
+      ]
+    },
+    {
+      "id": "impossible-margin",
+      "title": "Reject an unreachable target",
+      "tool": "calculate_landed_cost_tariff",
+      "arguments": { "unitCostUsd": 4.52, "quantity": 1, "sellingPriceUsd": 9, "tariffPct": 10, "feePct": 5, "targetMarginPct": 95 },
+      "expectError": true,
+      "assertions": [{ "path": "error.code", "equals": "INVALID_INPUT" }]
+    },
+    {
+      "id": "unsafe-sku",
+      "title": "Reject reserved SKU identifiers",
+      "tool": "audit_pim_attribute_completeness",
+      "arguments": { "products": [{ "sku": "__proto__" }] },
+      "expectError": true,
+      "assertions": [{ "path": "error.code", "equals": "UNSAFE_KEY" }]
+    }
+  ]
+}

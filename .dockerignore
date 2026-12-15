@@ -1,0 +1,16 @@
+*
+!package.json
+!package-lock.json
+!bin/
+!src/
+!.npm-cache/
+.npm-cache/*
+!.npm-cache/_cacache/
+.npm-cache/_cacache/*
+!.npm-cache/_cacache/content-v2/
+node_modules/
+.git/
+tests/
+eval/
+.DS_Store
+*.log

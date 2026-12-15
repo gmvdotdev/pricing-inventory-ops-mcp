@@ -1,0 +1,785 @@
+{
+  "kind": "mcp-v1",
+  "testedAt": "2026-12-12T16:11:21.912Z",
+  "serverName": "gmv-pricing-inventory-ops-mcp",
+  "serverVersion": "1.0.0",
+  "protocolVersion": "2025-03-26",
+  "transport": "stdio",
+  "offlineVerified": true,
+  "dockerNetworkNoneVerified": true,
+  "runnerHost": "GMV QA MCP Harness",
+  "runnerRuntime": "Node.js v24.22.1",
+  "durationMs": 77.79,
+  "toolCount": 6,
+  "tools": [
+    {
+      "name": "calculate_landed_cost_tariff",
+      "title": "Landed cost and tariff margin",
+      "description": "Allocate freight, marine insurance, duty and receiving to an EXW or FOB order. Compare margins and solve for the minimum selling price to preserve margin.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "unitCostUsd",
+          "type": "number | string",
+          "required": true,
+          "description": "EXW or FOB factory cost per unit",
+          "example": 10
+        },
+        {
+          "name": "quantity",
+          "type": "integer",
+          "required": true,
+          "description": "Units in this shipment",
+          "example": 100
+        },
+        {
+          "name": "freightUsd",
+          "type": "number | string",
+          "required": false,
+          "description": "Total air or ocean freight, including any origin pickup",
+          "example": 100
+        },
+        {
+          "name": "insurancePct",
+          "type": "number | string",
+          "required": false,
+          "description": "Marine insurance on goods plus freight",
+          "example": 1
+        },
+        {
+          "name": "tariffPct",
+          "type": "number | string",
+          "required": true,
+          "description": "Duty on factory value, up to 1,000%",
+          "example": 25
+        },
+        {
+          "name": "brokerageUsd",
+          "type": "number | string",
+          "required": false,
+          "description": "Total customs brokerage",
+          "example": 50
+        },
+        {
+          "name": "drayageUsd",
+          "type": "number | string",
+          "required": false,
+          "description": "Total drayage",
+          "example": 10
+        },
+        {
+          "name": "receivingPerUnitUsd",
+          "type": "number | string",
+          "required": false,
+          "description": "3PL receiving charge per unit",
+          "example": 1
+        },
+        {
+          "name": "sellingPriceUsd",
+          "type": "number | string",
+          "required": true,
+          "description": "Current selling price per unit",
+          "example": 25
+        },
+        {
+          "name": "feePct",
+          "type": "number | string",
+          "required": false,
+          "description": "Combined marketplace and payment rate",
+          "example": 3
+        },
+        {
+          "name": "targetMarginPct",
+          "type": "number | string",
+          "required": false,
+          "description": "Defaults to the exact pre-duty margin",
+          "example": 40
+        }
+      ],
+      "sampleInput": {
+        "unitCostUsd": 10,
+        "quantity": 100,
+        "freightUsd": 100,
+        "insurancePct": 1,
+        "tariffPct": 25,
+        "brokerageUsd": 50,
+        "drayageUsd": 10,
+        "receivingPerUnitUsd": 1,
+        "sellingPriceUsd": 25,
+        "feePct": 3,
+        "targetMarginPct": 40
+      },
+      "sampleOutput": {
+        "factoryCents": 100000,
+        "insuranceCents": 1100,
+        "tariffCents": 25000,
+        "totalLandedCents": 152100,
+        "landedCostPerUnitCents": 1521,
+        "tariffShareBps": 1644,
+        "grossMarginBeforeBps": 4616,
+        "grossMarginAfterBps": 3616,
+        "requiredPriceCents": 2669,
+        "priceIncreaseCents": 169
+      },
+      "sampleTextPreview": "{\"factoryCents\":100000,\"insuranceCents\":1100,\"tariffCents\":25000,\"totalLandedCents\":152100,\"landedCostPerUnitCents\":1521,\"tariffShareBps\":1644,\"grossMarginBeforeBps\":4616,\"grossMarginAfterBps\":3616,\"requiredPriceCents\":2669,\"priceIncreaseCents\":169}",
+      "durationMs": 2.52,
+      "assertionsPassed": 11,
+      "assertionsTotal": 11
+    },
+    {
+      "name": "simulate_tiered_promo_floor",
+      "title": "Promotion margin floor and volume lift",
+      "description": "Compare percent, fixed, BOGO or spend tiers against full price for the same basket. Find the largest safe discount and volume lift to beat baseline contribution.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "unitPriceUsd",
+          "type": "number | string",
+          "required": true,
+          "description": "Full price per unit",
+          "example": 40
+        },
+        {
+          "name": "quantity",
+          "type": "integer",
+          "required": true,
+          "description": "All units shipped, including discounted items",
+          "example": 3
+        },
+        {
+          "name": "unitCogsUsd",
+          "type": "number | string",
+          "required": true,
+          "description": "Cost per shipped unit",
+          "example": 15
+        },
+        {
+          "name": "fulfillmentUsd",
+          "type": "number | string",
+          "required": false,
+          "description": "Pick and pack per order",
+          "example": 5
+        },
+        {
+          "name": "shippingSubsidyUsd",
+          "type": "number | string",
+          "required": false,
+          "description": "Merchant shipping subsidy per order",
+          "example": 6
+        },
+        {
+          "name": "paymentFeePct",
+          "type": "number | string",
+          "required": false,
+          "description": "Payment fee on discounted revenue",
+          "example": 3
+        },
+        {
+          "name": "returnRatePct",
+          "type": "number | string",
+          "required": false,
+          "description": "Expected refunded share of revenue, no inventory credit",
+          "example": 5
+        },
+        {
+          "name": "offer",
+          "type": "object",
+          "required": true,
+          "description": "One promotion. BOGO applies to complete groups, tiers use the highest qualifying spend"
+        }
+      ],
+      "sampleInput": {
+        "unitPriceUsd": 40,
+        "quantity": 3,
+        "unitCogsUsd": 15,
+        "fulfillmentUsd": 5,
+        "shippingSubsidyUsd": 6,
+        "paymentFeePct": 3,
+        "returnRatePct": 5,
+        "offer": {
+          "type": "bogo",
+          "buy": 2,
+          "get": 1,
+          "discountPct": 50
+        }
+      },
+      "sampleOutput": {
+        "subtotalCents": 12000,
+        "discountCents": 2000,
+        "revenueCents": 10000,
+        "baselineContributionCents": 5440,
+        "contributionCents": 3600,
+        "contributionUsd": "36.00",
+        "maxSafeDiscountPct": 49.27,
+        "requiredLiftPct": 51.12,
+        "requiredLiftBps": 5112
+      },
+      "sampleTextPreview": "{\"subtotalCents\":12000,\"discountCents\":2000,\"revenueCents\":10000,\"baselineContributionCents\":5440,\"contributionCents\":3600,\"contributionUsd\":\"36.00\",\"maxSafeDiscountPct\":49.27,\"requiredLiftPct\":51.12,\"requiredLiftBps\":5112}",
+      "durationMs": 0.53,
+      "assertionsPassed": 7,
+      "assertionsTotal": 7
+    },
+    {
+      "name": "calculate_eoq_safety_stock",
+      "title": "Economic order quantity and safety stock",
+      "description": "Plan EOQ, safety stock, reorder point, cover and stockout date from demand and lead-time variability. Includes annual ordering and holding costs.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "annualDemand",
+          "type": "integer",
+          "required": false,
+          "description": "Annual demand in units, supply this or dailyDemand",
+          "example": 3650
+        },
+        {
+          "name": "dailyDemand",
+          "type": "number | string",
+          "required": false,
+          "description": "Mean daily units, up to two decimals"
+        },
+        {
+          "name": "dailyDemandStdDev",
+          "type": "number",
+          "required": true,
+          "description": "Standard deviation of daily demand in units",
+          "example": 3
+        },
+        {
+          "name": "leadTimeDays",
+          "type": "integer",
+          "required": true,
+          "description": "Average supplier lead time in days",
+          "example": 9
+        },
+        {
+          "name": "leadTimeStdDevDays",
+          "type": "number",
+          "required": false,
+          "description": "Standard deviation in days",
+          "example": 1
+        },
+        {
+          "name": "serviceLevelPct",
+          "type": "number",
+          "required": false,
+          "description": "Cycle service level",
+          "example": 95
+        },
+        {
+          "name": "unitLandedCostUsd",
+          "type": "number | string",
+          "required": true,
+          "description": "Landed cost per unit",
+          "example": 10
+        },
+        {
+          "name": "holdingCostPct",
+          "type": "number | string",
+          "required": true,
+          "description": "Annual carrying rate",
+          "example": 20
+        },
+        {
+          "name": "orderingCostUsd",
+          "type": "number | string",
+          "required": true,
+          "description": "Fixed cost per PO",
+          "example": 50
+        },
+        {
+          "name": "onHand",
+          "type": "integer",
+          "required": true,
+          "description": "Available stock",
+          "example": 80
+        },
+        {
+          "name": "inboundUnits",
+          "type": "integer",
+          "required": false,
+          "description": "Confirmed supply assumed available before depletion",
+          "example": 20
+        },
+        {
+          "name": "asOfDate",
+          "type": "string",
+          "required": true,
+          "description": "UTC inventory date YYYY-MM-DD",
+          "example": "2026-12-27"
+        }
+      ],
+      "sampleInput": {
+        "annualDemand": 3650,
+        "dailyDemandStdDev": 3,
+        "leadTimeDays": 9,
+        "leadTimeStdDevDays": 1,
+        "serviceLevelPct": 95,
+        "unitLandedCostUsd": 10,
+        "holdingCostPct": 20,
+        "orderingCostUsd": 50,
+        "onHand": 80,
+        "inboundUnits": 20,
+        "asOfDate": "2026-12-27"
+      },
+      "sampleOutput": {
+        "eoqUnits": 427,
+        "zScore": 1.644854,
+        "safetyStockUnits": 23,
+        "reorderPointUnits": 113,
+        "inventoryPosition": 100,
+        "reorderNow": true,
+        "daysOfCover": 10,
+        "stockoutDate": "2027-01-06",
+        "annualHoldingCents": 47300,
+        "annualOrderingCents": 42740,
+        "annualTotalCents": 90040
+      },
+      "sampleTextPreview": "{\"eoqUnits\":427,\"zScore\":1.644854,\"safetyStockUnits\":23,\"reorderPointUnits\":113,\"inventoryPosition\":100,\"reorderNow\":true,\"daysOfCover\":10,\"stockoutDate\":\"2027-01-06\",\"annualHoldingCents\":47300,\"annualOrderingCents\":42740,\"annualTotalCents\":90040}",
+      "durationMs": 1.24,
+      "assertionsPassed": 10,
+      "assertionsTotal": 10
+    },
+    {
+      "name": "calculate_deadstock_liquidation",
+      "title": "Dead stock recovery and carrying costs",
+      "description": "Compare holding through a future sale against 20%, 40%, 60% markdowns, bundling and wholesale salvage. Estimate the break-even price and carrying-cost horizon.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "quantity",
+          "type": "integer",
+          "required": true,
+          "description": "Units in storage",
+          "example": 100
+        },
+        {
+          "name": "unitPriceUsd",
+          "type": "number | string",
+          "required": true,
+          "description": "Full price per unit",
+          "example": 20
+        },
+        {
+          "name": "unitCostUsd",
+          "type": "number | string",
+          "required": true,
+          "description": "Capital tied up per unit",
+          "example": 10
+        },
+        {
+          "name": "storagePerUnitUsd",
+          "type": "number | string",
+          "required": true,
+          "description": "Monthly 3PL storage per unit",
+          "example": 1
+        },
+        {
+          "name": "agingPerUnitUsd",
+          "type": "number | string",
+          "required": false,
+          "description": "Monthly aging surcharge per unit",
+          "example": 0.4
+        },
+        {
+          "name": "annualCapitalPct",
+          "type": "number | string",
+          "required": false,
+          "description": "Annual simple cost of capital",
+          "example": 12
+        },
+        {
+          "name": "months",
+          "type": "integer",
+          "required": true,
+          "description": "Months until full-price sale",
+          "example": 6
+        },
+        {
+          "name": "wholesalePerUnitUsd",
+          "type": "number | string",
+          "required": true,
+          "description": "Immediate wholesale salvage proceeds per unit",
+          "example": 5
+        },
+        {
+          "name": "bundlePerUnitUsd",
+          "type": "number | string",
+          "required": true,
+          "description": "Incremental proceeds per bundled unit after bundle costs",
+          "example": 13
+        },
+        {
+          "name": "sellThroughPct",
+          "type": "array",
+          "required": false,
+          "description": "Share sold at 20%, 40%, 60% off respectively. Remaining stock goes to wholesale"
+        }
+      ],
+      "sampleInput": {
+        "quantity": 100,
+        "unitPriceUsd": 20,
+        "unitCostUsd": 10,
+        "storagePerUnitUsd": 1,
+        "agingPerUnitUsd": 0.4,
+        "annualCapitalPct": 12,
+        "months": 6,
+        "wholesalePerUnitUsd": 5,
+        "bundlePerUnitUsd": 13,
+        "sellThroughPct": [
+          25,
+          90,
+          100
+        ]
+      },
+      "sampleOutput": {
+        "monthlyStorageCents": 14000,
+        "monthlyCapitalCents": 1000,
+        "monthlyCarryingCents": 15000,
+        "monthsToWipeout": 14,
+        "holdCents": 110000,
+        "wholesaleCents": 50000,
+        "bundleCents": 130000,
+        "markdowns": [
+          {
+            "discountPct": 20,
+            "soldUnits": 25,
+            "cashCents": 77500
+          },
+          {
+            "discountPct": 40,
+            "soldUnits": 90,
+            "cashCents": 113000
+          },
+          {
+            "discountPct": 60,
+            "soldUnits": 100,
+            "cashCents": 80000
+          }
+        ],
+        "breakEvenUnitPriceCents": 1100,
+        "maxDiscountBps": 4500,
+        "optimalDiscountPct": 40,
+        "strategy": "bundle",
+        "recommendation": "bundle_discount",
+        "cashRecoveredCents": 130000
+      },
+      "sampleTextPreview": "{\"monthlyStorageCents\":14000,\"monthlyCapitalCents\":1000,\"monthlyCarryingCents\":15000,\"monthsToWipeout\":14,\"holdCents\":110000,\"wholesaleCents\":50000,\"bundleCents\":130000,\"markdowns\":[{\"discountPct\":20,\"soldUnits\":25,\"cashCents\":77500},{\"discountPct\":40,\"soldUnits\":90,\"cashCents\":113000},{\"discountPct\":60,\"soldUnits\":100,\"cashCents\":80000}],\"breakEvenUnitPriceCents\":1100,\"maxDiscountBps\":4500,\"optimalDiscountPct\":40,\"strategy\":\"bundle\",\"recommendation\":\"bundle_discount\",\"cashRecoveredCents\":130...",
+      "durationMs": 0.43,
+      "assertionsPassed": 9,
+      "assertionsTotal": 9
+    },
+    {
+      "name": "audit_pim_attribute_completeness",
+      "title": "PIM attribute completeness by channel",
+      "description": "Lint up to 5,000 products against operational Shopify, WooCommerce, Amazon and Google Shopping profiles. Rank blocking SKUs and count missing fields per channel.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "products",
+          "type": "object[]",
+          "required": true,
+          "description": "Catalog rows. Supply GTIN and HS as digit strings, images and variant options as arrays"
+        },
+        {
+          "name": "channels",
+          "type": "string[]",
+          "required": false,
+          "description": "Distinct channel profiles to audit"
+        }
+      ],
+      "sampleInput": {
+        "products": [
+          {
+            "sku": "OAK",
+            "brand": "Sample",
+            "gtin": "00012345678905",
+            "images": [
+              "oak.jpg"
+            ],
+            "costPerItemUsd": 4.52,
+            "weightKg": 1,
+            "lengthCm": 10,
+            "widthCm": 5,
+            "heightCm": 2,
+            "hsCode": "442199",
+            "countryOfOrigin": "US",
+            "taxCode": "A"
+          },
+          {
+            "sku": "ASH",
+            "brand": "Sample",
+            "images": [
+              "ash.jpg"
+            ],
+            "weightKg": 1,
+            "isVariant": true,
+            "costPerItemUsd": 5,
+            "taxCode": "A",
+            "hsCode": "442199",
+            "countryOfOrigin": "US"
+          }
+        ]
+      },
+      "sampleOutput": {
+        "skuCount": 2,
+        "channels": {
+          "shopify": {
+            "readyCount": 1,
+            "missingFields": {
+              "variantOptions": 1
+            },
+            "readinessPct": 50
+          },
+          "woocommerce": {
+            "readyCount": 1,
+            "missingFields": {
+              "lengthCm": 1,
+              "widthCm": 1,
+              "heightCm": 1,
+              "variantOptions": 1
+            },
+            "readinessPct": 50
+          },
+          "amazon": {
+            "readyCount": 1,
+            "missingFields": {
+              "gtin": 1,
+              "lengthCm": 1,
+              "widthCm": 1,
+              "heightCm": 1,
+              "variantOptions": 1
+            },
+            "readinessPct": 50
+          },
+          "google_shopping": {
+            "readyCount": 1,
+            "missingFields": {
+              "gtin": 1,
+              "variantOptions": 1
+            },
+            "readinessPct": 50
+          }
+        },
+        "blockedCount": 1,
+        "topBlockingSkus": [
+          {
+            "row": 2,
+            "sku": "ASH",
+            "blockers": 12,
+            "missingByChannel": {
+              "shopify": [
+                "variantOptions"
+              ],
+              "woocommerce": [
+                "lengthCm",
+                "widthCm",
+                "heightCm",
+                "variantOptions"
+              ],
+              "amazon": [
+                "gtin",
+                "lengthCm",
+                "widthCm",
+                "heightCm",
+                "variantOptions"
+              ],
+              "google_shopping": [
+                "gtin",
+                "variantOptions"
+              ]
+            }
+          }
+        ]
+      },
+      "sampleTextPreview": "{\"skuCount\":2,\"channels\":{\"shopify\":{\"readyCount\":1,\"missingFields\":{\"variantOptions\":1},\"readinessPct\":50},\"woocommerce\":{\"readyCount\":1,\"missingFields\":{\"lengthCm\":1,\"widthCm\":1,\"heightCm\":1,\"variantOptions\":1},\"readinessPct\":50},\"amazon\":{\"readyCount\":1,\"missingFields\":{\"gtin\":1,\"lengthCm\":1,\"widthCm\":1,\"heightCm\":1,\"variantOptions\":1},\"readinessPct\":50},\"google_shopping\":{\"readyCount\":1,\"missingFields\":{\"gtin\":1,\"variantOptions\":1},\"readinessPct\":50}},\"blockedCount\":1,\"topBlockingSkus\":[{...",
+      "durationMs": 0.61,
+      "assertionsPassed": 9,
+      "assertionsTotal": 9
+    },
+    {
+      "name": "estimate_ecommerce_saas_tco",
+      "title": "Ecommerce SaaS stack TCO",
+      "description": "Rank up to 15 apps by first-year costs with marginal order and GMV tiers, gateway differentials, setup and ops labor. Compare 12- and 36-month consolidation savings.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "monthlyGmvUsd",
+          "type": "number | string",
+          "required": true,
+          "description": "Monthly merchandise volume shared by apps",
+          "example": 100000
+        },
+        {
+          "name": "monthlyOrders",
+          "type": "integer",
+          "required": true,
+          "description": "Orders per month",
+          "example": 1500
+        },
+        {
+          "name": "apps",
+          "type": "object[]",
+          "required": true,
+          "description": "Unique app names. Enter marginal tiers in ascending order and gateway rates as percentages"
+        },
+        {
+          "name": "scenarios",
+          "type": "object[]",
+          "required": false,
+          "description": "App names to replace with one all-in monthly quote and switching cost"
+        }
+      ],
+      "sampleInput": {
+        "monthlyGmvUsd": 100000,
+        "monthlyOrders": 1500,
+        "apps": [
+          {
+            "name": "PIM",
+            "baseMonthlyUsd": 100,
+            "migrationUsd": 200
+          },
+          {
+            "name": "ERP",
+            "baseMonthlyUsd": 200,
+            "implementationUsd": 1000,
+            "orderTiers": [
+              {
+                "aboveOrders": 1000,
+                "perOrderUsd": 0.1
+              },
+              {
+                "aboveOrders": 1400,
+                "perOrderUsd": 0.05
+              }
+            ],
+            "gmvTiers": [
+              {
+                "aboveGmvUsd": 50000,
+                "ratePct": 0.1
+              }
+            ],
+            "gatewayPct": 2.9,
+            "baselineGatewayPct": 2.8,
+            "monthlyOpsHours": 2.5,
+            "hourlyRateUsd": 40
+          }
+        ],
+        "scenarios": [
+          {
+            "name": "Combined",
+            "replace": [
+              "ERP",
+              "PIM"
+            ],
+            "replacementMonthlyUsd": 500,
+            "switchingUsd": 1500
+          }
+        ]
+      },
+      "sampleOutput": {
+        "monthlyTcoCents": 59500,
+        "setupCents": 120000,
+        "annualTcoCents": 834000,
+        "tco36MonthsCents": 2262000,
+        "tcoToGmvBps": 70,
+        "drivers": [
+          {
+            "name": "ERP",
+            "baseCents": 20000,
+            "orderOverageCents": 4500,
+            "gmvOverageCents": 5000,
+            "gatewayDeltaCents": 10000,
+            "opsCents": 10000,
+            "setupCents": 100000,
+            "monthlyCents": 49500,
+            "annualCents": 694000
+          },
+          {
+            "name": "PIM",
+            "baseCents": 10000,
+            "orderOverageCents": 0,
+            "gmvOverageCents": 0,
+            "gatewayDeltaCents": 0,
+            "opsCents": 0,
+            "setupCents": 20000,
+            "monthlyCents": 10000,
+            "annualCents": 140000
+          }
+        ],
+        "savings": [
+          {
+            "name": "Combined",
+            "monthlySavingsCents": 9500,
+            "savings12MonthsCents": 84000,
+            "savings36MonthsCents": 312000
+          }
+        ]
+      },
+      "sampleTextPreview": "{\"monthlyTcoCents\":59500,\"setupCents\":120000,\"annualTcoCents\":834000,\"tco36MonthsCents\":2262000,\"tcoToGmvBps\":70,\"drivers\":[{\"name\":\"ERP\",\"baseCents\":20000,\"orderOverageCents\":4500,\"gmvOverageCents\":5000,\"gatewayDeltaCents\":10000,\"opsCents\":10000,\"setupCents\":100000,\"monthlyCents\":49500,\"annualCents\":694000},{\"name\":\"PIM\",\"baseCents\":10000,\"orderOverageCents\":0,\"gmvOverageCents\":0,\"gatewayDeltaCents\":0,\"opsCents\":0,\"setupCents\":20000,\"monthlyCents\":10000,\"annualCents\":140000}],\"savings\":[{\"na...",
+      "durationMs": 0.53,
+      "assertionsPassed": 11,
+      "assertionsTotal": 11
+    }
+  ],
+  "assertionsPassed": 57,
+  "assertionsTotal": 57,
+  "summaryMetrics": [
+    {
+      "label": "Verified tools",
+      "value": 6,
+      "tone": "positive"
+    },
+    {
+      "label": "Real stdio calls",
+      "value": "8/8 passed",
+      "tone": "positive"
+    },
+    {
+      "label": "Assertions",
+      "value": "57/57 passed",
+      "tone": "positive"
+    },
+    {
+      "label": "Mode",
+      "value": "Offline stdio · Read-only",
+      "tone": "neutral"
+    }
+  ]
+}
